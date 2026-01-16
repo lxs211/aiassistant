@@ -1,0 +1,108 @@
+spring:
+  application:
+    name: aiassistant
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/rag?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8&allowPublicKeyRetrieval=true
+    username: root
+    password: 123
+  servlet:
+      multipart:
+            max-file-size: 5MB
+            max-request-size: 1024MB
+            enabled: true
+#  设置大模型和embeding模型相关参数
+  ai:
+#    dash-scope:
+#        api-key: ${ALI_AI_KEY}
+#        chat:
+#          options:
+#            model: qwen-vl-max-2025-08-13
+    openai:
+      base-url: https://dashscope.aliyuncs.com/compatible-mode
+      api-key: 你的阿里百炼API_KEY
+      chat:
+          options:
+#              model: qwen-vl-max-2025-08-13 glm4.7
+              model: qwen-flash
+      embedding:
+        enabled: false
+    ollama:
+      base-url: http://localhost:11434
+      embedding:
+        model: embeddinggemma
+        enabled: true
+      chat:
+        enabled: false
+    vectorstore:
+      chroma:
+        tenant-name: default_tenant
+        database-name: default_database
+        client:
+          host: http://192.168.150.101
+          api:
+            version: v1
+          port: 8000
+        store:
+          collection-name: SpringAiCollection
+    mcp:
+      client:
+        stdio:
+          enabled: true
+          servers-configuration: classpath:mcp-servers-config.json
+        request-timeout: 60000
+        type: sync
+        version: 1.0.0
+#      服务端
+#      server:
+#        server:
+#          name: task-mcp-server
+#          version: 1.0.0
+#          type: SYNC
+  mail:
+    host: smtp.qq.com
+    port: 587
+    username: xxx@qq.com
+    password: 秘钥
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          ssl:
+            trust: smtp.qq.com
+
+
+
+
+
+# MyBatis-Plus 补充配置（避免后续 Mapper 扫描问题）
+mybatis-plus:
+  mapper-locations: classpath:mapper/**/*.xml  # 若有 XML 映射文件需指定
+  type-aliases-package: com.it.aiassistant.entity
+  configuration:
+    map-underscore-to-camel-case: true  # 下划线转驼峰（通用优化）
+# 文件上传配置
+file:
+  upload:
+    path: D:/llm_demo/uploads
+    max-size: 1024MB
+    chunk-size: 5MB
+    allowed-types: pdf,doc,docx,txt,md
+
+jwt:
+  secret: dGhpcyBpcyBub3QgYSByZWFsIGtleSBidXQgeW91IGdldCB0aGUgaWRlYSEhIQ
+  expiration: 86400000  # 24小时，单位毫秒
+
+
+logging:
+  level:
+    # 核心：打印 WebClient 的完整 HTTP 请求/响应（含 body）
+    org.springframework.web.reactive.function.client.ExchangeFunctions: DEBUG
+
+
+    # 可选：查看 Spring AI 内部工具调用流程
+    org.springframework.ai.mcp: DEBUG
+    org.springframework.ai.tool: DEBUG
+    org.springframework.ai: DEBUG
